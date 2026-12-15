@@ -1,0 +1,1 @@
+print(name, age, height, is_student)
