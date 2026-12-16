@@ -1,0 +1,7 @@
+ price: int = Field(ge=0)
+    ge = 0    = 음수 제거
+    ge = 1    =   1이상
+    gt = 0    =  0 초과
+    
+
+    *필드 =  price: int
