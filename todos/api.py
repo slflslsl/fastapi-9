@@ -4,7 +4,7 @@
 # 실행 todos 폴더로 이동해서 서버 실행
 # 해당 폴더 경로를 시작점 기준으로 다른 모듈을 import 수행
 # cd todos
-# ovicorn api:app --reload
+# uvicorn api:app --reload
 
 
 from fastapi import FastAPI
