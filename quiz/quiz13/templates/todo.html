@@ -1,0 +1,117 @@
+{% extends "home.html" %}
+
+{% block todo_container %}
+<main class="container">
+
+    <!-- 할 일 추가 -->
+    <section>
+        <form method="post" action="/todo">
+            <div class="input-group mb-3">
+                <input class="form-control" name="item" placeholder="할 일을 입력하세요" type="text" required>
+                <button class="btn btn-outline-primary" type="submit">
+                    Add Todo
+                </button>
+            </div>
+        </form>
+    </section>
+
+
+    {% if todo %}
+
+    <!-- 단건 조회 -->
+    <article class="card p-3">
+        <h4>Todo ID: {{ todo.id }}</h4>
+        <p>
+            <strong>Item: {{ todo.item }}</strong>
+        </p>
+        <a href="/todo">목록으로</a>
+    </article>
+
+    {% else %}
+
+    <!-- 목록 조회 -->
+    <section>
+
+        <h2 class="text-center">Todos</h2>
+
+        <!-- 문제5 : 전체 / 완료 / 남은 일 계산 -->
+        <div class="text-center mb-3">
+
+            전체 {{ all_todos|length }}개 /
+
+            완료 {{ all_todos|selectattr('done')|list|length }}개 /
+
+            남은 일 {{ all_todos|rejectattr('done')|list|length }}개
+
+        </div>
+
+
+        <!-- 문제5 : 필터 링크 -->
+        <div class="text-center mb-3">
+
+            <a href="/todo">전체</a>
+
+            |
+
+            <a href="/todo?filter=done">완료한 일</a>
+
+            |
+
+            <a href="/todo?filter=todo">미완료한 일</a>
+
+        </div>
+
+
+        <div class="card">
+            <ul class="list-group list-group-flush">
+
+                {% for todo in todos %}
+
+                <li class="list-group-item">
+
+                    <!-- 번호와 할 일 -->
+                    {{ loop.index }}.
+
+                    <a href="/todo/{{ todo.id }}" class="{% if todo.done %}text-decoration-line-through{% endif %}">
+                        {{ todo.item }}
+                    </a>
+
+
+                    <!-- 문제3 : 완료 버튼 -->
+                    <form method="post" action="/todo/{{ todo.id }}/done" class="d-inline">
+                        <button class="btn btn-outline-primary btn-sm" type="submit">
+                            {% if todo.done %}
+                            취소
+                            {% else %}
+                            완료
+                            {% endif %}
+                        </button>
+                    </form>
+
+
+                    <!-- 문제4 : 삭제 버튼 -->
+                    <form method="post" action="/todo/{{ todo.id }}/delete" class="d-inline">
+                        <button class="btn btn-outline-danger btn-sm" type="submit">
+                            삭제
+                        </button>
+                    </form>
+
+                </li>
+
+                {% else %}
+
+                <li class="list-group-item">
+                    할 일이 없습니다
+                </li>
+
+                {% endfor %}
+
+            </ul>
+        </div>
+
+    </section>
+
+    {% endif %}
+
+</main>
+{% endblock %}
