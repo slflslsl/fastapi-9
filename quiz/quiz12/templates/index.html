@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "macros.html" import movie_card %}
+
+{% block title %}
+    {{ genre + " 영화" if genre else "영화" }}
+{% endblock %}
+
+{% block content %}
+
+    <h1>{{ genre + " 영화" if genre else "영화" }}</h1>
+
+    {% for movie in movies %}
+
+        {{ movie_card(movie) }}
+
+    {% else %}
+
+        <p>영화가 없습니다</p>
+
+    {% endfor %}
+
+    {% if movies %}
+        <p>
+            평균 평점:
+            {{ ((movies | sum(attribute="rating")) / (movies | length)) | round(1) }}
+        </p>
+    {% endif %}
+
+{% endblock %}

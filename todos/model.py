@@ -1,11 +1,11 @@
+
 from pydantic import BaseModel
 
+
 class Todo(BaseModel):
-    id: int
+    id: int | None = None
     item: str
 
-    # 문서(/docs)에 보여줄 데이터 예시
-    #속성 설정
     model_config = {
         "json_schema_extra": {
             "example": [
@@ -14,44 +14,51 @@ class Todo(BaseModel):
         }
     }
 
-# 수정 요청시 데이터 받을 바디 : item만
+
+# 수정 요청시 받을 데이터
 class TodoItem(BaseModel):
     item: str
 
     model_config = {
-    "json_schema_extra": {
-        "example": [
-            {"item": "요청이 item 이름 작성"}
-        ]
+        "json_schema_extra": {
+            "example": [
+                {"item": "요청이 item 이름 작성"}
+            ]
+        }
     }
-}
 
 
 class Item(BaseModel):
     item: str
     status: str
 
+
 class TodoNested(BaseModel):
     id: int
     item: Item
 
-# 응답모델 get todo 목록 조회 응답
-# 응답하는 바디 모양을 정하는 역할
+
+# 전체 조회 응답 모델
 class TodoItems(BaseModel):
-    todos: list[TodoItem]  # TodoItem의 리스트 id 제외하고 item만 전달
+    todos: list[TodoItem]
 
     model_config = {
         "json_schema_extra": {
             "examples": [
                 {
-                    "todos": [{"item": "몰라몰라" }, {"item": "예시 할말"}]
+                    "todos": [
+                        {"item": "몰라몰라"},
+                        {"item": "예시 할말"}
+                    ]
                 }
             ]
         }
     }
 
+
 class TodoSingleItem(BaseModel):
-    todo: Todo # TodoItem
+    todo: Todo
+
 
 class Message(BaseModel):
     message: str

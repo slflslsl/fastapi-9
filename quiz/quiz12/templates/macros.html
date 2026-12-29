@@ -1,0 +1,22 @@
+{% macro movie_card(movie) %}
+
+<div class="card">
+
+    <a href="/movies/{{ movie.id }}">{{ movie.title }}</a>
+
+    {{ movie.genre }}
+    {{ movie.rating }}
+
+    {% if movie.rating >= 9.0 %}
+        <span class="tag">추천</span>
+    {% endif %}
+
+    {% if movie.year >= 2020 %}
+        <span class="tag">최신</span>
+    {% endif %}
+
+    {{ movie.year }}
+
+</div>
+
+{% endmacro %}
