@@ -36,7 +36,7 @@ ORM 을 안 써도 **엔진·세션은 그대로** 쓴다 (연결 관리, 작업
 | **`session.execute(text(...), {값})`** | 실행. 결과(Result)를 돌려준다 |
 
 ```
-postgresql+psycopg://사용자:비밀번호@호스트:포트/DB이름 PostgreSQL (psycopg 드라이버 = DB 과정에서 쓴 것)
+postgresql+psycopg://사용자:비밀번호@호스트:포트/DB이름          PostgreSQL (psycopg 드라이버 = DB 과정에서 쓴 것)
 postgresql+psycopg://postgres:1234@localhost:5432/planner
 ```
 
@@ -48,17 +48,17 @@ from sqlmodel import Session, create_engine, text
 engine = create_engine("postgresql+psycopg://postgres:1234@localhost:5432/practice", echo=True)
 
 with Session(engine) as session:
-# 저장 : RETURNING 으로 DB 가 붙인 id 를 바로 받는다
-new_id = session.execute(
-text("INSERT INTO event (title, location) VALUES (:title, :location) RETURNING id"),
-{"title": "FastAPI 세미나", "location": "Zoom"},
-).scalar_one()
-session.commit() # commit 해야 저장된다
+    # 저장 : RETURNING 으로 DB 가 붙인 id 를 바로 받는다
+    new_id = session.execute(
+        text("INSERT INTO event (title, location) VALUES (:title, :location) RETURNING id"),
+        {"title": "FastAPI 세미나", "location": "Zoom"},
+    ).scalar_one()
+    session.commit()                                   # commit 해야 저장된다
 
-# 조회 : 한 행을 dict 처럼
-row = session.execute(text("SELECT id, title, location FROM event WHERE id = :id"),
-{"id": new_id}).mappings().first()
-print(row["title"])
+    # 조회 : 한 행을 dict 처럼
+    row = session.execute(text("SELECT id, title, location FROM event WHERE id = :id"),
+                          {"id": new_id}).mappings().first()
+    print(row["title"])
 ```
 
 | 결과 꺼내기 | 의미 |

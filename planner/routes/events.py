@@ -6,15 +6,13 @@ POST /event/new     생성
 DELETE /event/{id}  단건삭제
 DELETE /event/      전체삭제
 '''
-# users= {}
+
 
 from fastapi import APIRouter, HTTPException, status, Depends
 from models.events import Event, EventCreate, EventUpdate
 from sqlmodel import Session
 from database.connection import get_session
 from repositories import events as event_repository
-from typing import Annotated
-from database.connection import get_session
 from typing import Annotated
 
 event_router = APIRouter()

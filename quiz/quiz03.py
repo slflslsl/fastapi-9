@@ -10,77 +10,70 @@ from pydantic import BaseModel, Field, ValidationError
 # Song, Playlist 모델을 만드세요.
 # Song : title(문자열, 1글자 이상), seconds(정수, 1 이상)
 # Playlist : name(문자열), owner(문자열), songs(Song 리스트, 기본값 빈 리스트)
-
 # 1-1) playlist_data 로 Playlist 를 만들고
 # 곡 수와 전체 재생 시간을 "3곡, 12분 5초" 형태로 출력하세요.
-
 # 1-2) 두 번째 곡의 seconds 를 0 으로 바꿔서 만들 때 오류의 loc 를 출력하세요.
 # 리스트 안의 모델에서 오류가 나면 loc 에 무엇이 들어가는지 확인합니다.
-class Song(BaseModel):
-    title: str = Field(min_length=1)
-    seconds: int = Field(ge=1)
-
-class Playlist(BaseModel):
-    name: str
-    owner: str
-    songs: list[Song] = []
 
 playlist_data = {
-"name": "출근길",
-"owner": "kim",
-"songs": [
-{"title": "봄날", "seconds": 274},
-{"title": "밤편지", "seconds": 253},
-{"title": "Dynamite", "seconds": 198},
-],
+    "name": "출근길",
+    "owner": "kim",
+    "songs": [
+        {"title": "봄날", "seconds": 274},
+        {"title": "밤편지", "seconds": 253},
+        {"title": "Dynamite", "seconds": 198},
+    ],
 }
 
+# TODO
 
-playlist = Playlist(**playlist_data)
+#모델 만들기
+class Song(BaseModel):
+    title:str = Field(min_length=1)
+    seconds:int = Field(ge=1)
 
-songs_su = 0
+class Playlist(BaseModel):
+    name:str
+    owner:str
+    songs: list[Song] = Field(default_factory=list)
 
-for song in playlist.songs:
-    songs_su += 1
-print(f'곡수 : {songs_su}곡')
-
+# 1-1       dict -> Model
+playlist = Playlist.model_validate(playlist_data)
+print(playlist)
 # 곡 수와 전체 재생 시간을 "3곡, 12분 5초" 형태로 출력하세요.
-total_seconds = 0
-for song in playlist.songs:
-    total_seconds += song.seconds
-print(total_seconds)
 
-minute = total_seconds // 60
-second = total_seconds % 60
+total = sum([song.seconds for song in playlist.songs])
+print(total)
+print(total//60)
+print(total%60)
 
-print(f'{minute}분 {second}초')
+print(f'{len(playlist.songs)}곡, {total//60}분 {total%60}초')
+
+
 # 1-2) 두 번째 곡의 seconds 를 0 으로 바꿔서 만들 때 오류의 loc 를 출력하세요.
 # 리스트 안의 모델에서 오류가 나면 loc 에 무엇이 들어가는지 확인합니다.
 
-bad_data = playlist_data.copy()
+playlist.songs[1].seconds = 0
+print(playlist)
 
-bad_data["songs"][1]["seconds"] = 0
-
-print()
+playlist_data2 = {
+    "name": "출근길",
+    "owner": "kim",
+    "songs": [
+        {"title": "봄날", "seconds": 274},
+        {"title": "밤편지", "seconds": 0},
+        {"title": "Dynamite", "seconds": 198},
+    ],
+}
 
 try:
-    bad_playlist =Playlist(**bad_data)
+    playlist2 = Playlist.model_validate(playlist_data2)
 except ValidationError as e:
-    for error in e.errors():
-        print(error["loc"])
-
-print()
-
-s = [1,2,3]
-print(*s)
-
-d = {"개미": "곤충", "하마": "동물"}
-print(*d.items())
-
-for key, value in d.items():
-    print(f'{key}: {value}', end='\n')
-
-print()
+    print("검증실패 : ", e.error_count(), '개')
+    print(e.errors()[0]['loc'])
+    #for err in e.errors():
+        #print(' ', err['loc'], err['type'], err['msg'])
+        #print(' ', err['loc'])
 
 
 
@@ -102,25 +95,29 @@ json_text = '{"customer": "박지성", "people": "4", "menus": ["김치찌개", 
 
 bad_json = '{"customer": "박지성", "people": 10, "menus": []}'
 
+# TODO
+
 class Reservation(BaseModel):
-    customer: str
-    people: int = Field(ge=1, le=8)
+    customer:str
+    people:int = Field(ge=1, le=8)
     menus:list[str] = Field(min_length=1)
-    memo: str | None =None # Optional[str] = None
+    memo: str | None = None   # Optional[str] = None
+
+# 2-1) json_text 를 model_validate_json 으로 Reservation 객체로 만들고 출력하세요.
 
 reservation = Reservation.model_validate_json(json_text)
 print(reservation)
 
-print(reservation.model_dump(exclude_unset=True)) # model_dump = 딕셔너리로 바꾸는 것이고, exclude_unset=True는 None 뺴고 출력하는 기능
-print(reservation.model_dump(exclude_none=True))
+# 2-2) 2-1 객체를 memo 처럼 값이 None 인 필드는 빼고 dict 로 출력하세요.
+print( reservation.model_dump(exclude_unset=True) )
+print( reservation.model_dump(exclude_none=True) )
 
+# 2-3) bad_json 으로 만들 때 발생하는 오류를 "필드이름 : 메시지" 형태로 모두 출력하세요.
 try:
     reservation2 = Reservation.model_validate_json(bad_json)
 except ValidationError as e:
-    print()
     print("검증실패 : ", e.error_count(), '개')
-    for error in e.errors():
-        print(' ', error["loc"], error['msg'])
-
-
-
+    
+    for err in e.errors():
+        #print(' ', err['loc'], err['type'], err['msg'])
+        print( err['loc'][0], err['msg'])

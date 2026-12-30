@@ -1,41 +1,47 @@
+# Book : id(int), title(str), author(str), price(int, 0 이상), stock(int, 기본값 0)
+
+# BookUpdate : title, author, price, stock (수정할 때 받을 값, 모두 필수)
+
+# /docs 에 보일 예시 데이터를 model_config 로 넣으세요
+
 from pydantic import BaseModel, Field
 
 class Book(BaseModel):
-    id: int
-    title: str
-    author: str
-    price: int = Field(ge=0)
-    stock: int = 0
-
+    id:int
+    title:str
+    author:str
+    price:int = Field(ge=0)
+    stock:int = 0
+    
     model_config = {
-        "json_schema_extra": {
-            "examples": [
-                {
-                    "id": 1,
-                    "title": "혼자 공부하는 파이썬",
-                    "author": "윤인성",
-                    "price": 22000,
-                    "stock": 10
-                }
-            ]
+            "json_schema_extra":{
+                "example":[
+                    {
+                        "id":1,
+                        "title":"title",
+                        "author":"author",
+                        "price": 10000,
+                        "stock": 0
+                    }
+                ]
+            }
         }
-    }
 
 class BookUpdate(BaseModel):
-    title: str
-    author: str
-    price: int
-    stock: int
-
+    title:str
+    author:str
+    price:int = Field(ge=0)
+    stock:int
+    
     model_config = {
-        "json_schema_extra": {
-            "examples": [
-                {
-                    "title": "파이썬 웹 개발",
-                    "author": "홍길동",
-                    "price": 30000,
-                    "stock": 5
-                }
-            ]
+            "json_schema_extra":{
+                "example":[
+                    {
+                        "title":"title",
+                        "author":"author",
+                        "price": 10000,
+                        "stock": 0
+                    }
+                ]
+            }
         }
-    }

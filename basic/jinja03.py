@@ -1,9 +1,3 @@
- #FastAPI
-# 화면 view 구성용 템플릿 엔진 -> Jinja
-
-# jinja2 패키지
-
-# uvicorn basic.jinja03:app --reload
 
 from fastapi import FastAPI, Request
 from fastapi.templating import Jinja2Templates
@@ -13,7 +7,7 @@ from datetime import datetime
 
 app = FastAPI()
 
-#templates 폴더 위치 : 현재 실행하는 이 파일(app)의 경로 아래 templates 폴더
+#templates 폴더위치 : 현재 실행하는 이 파일(app)의 경로 아래 templates 폴더
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 
 products = [
@@ -22,10 +16,11 @@ products = [
     {"name": "모니터", "price": 210000, "soldout": False},
 ]
 
+
 @app.get("/")
-def home(request: Request):
-    return templates.TemplateResponse(request, "home.html", {"products": products})
+def home(request :Request):
+    return templates.TemplateResponse(request, "home.html", {"products":products})
 
 @app.get("/about")
-def about(request: Request):
-    return templates.TemplateResponse(request, "about.html", {"team": ["A팀명", "B팀명"]})
+def about(request :Request):
+    return templates.TemplateResponse(request, "about.html", {"team":["A팀명", "B팀명"]})

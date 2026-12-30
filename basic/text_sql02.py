@@ -1,4 +1,5 @@
-# python basic/text_sql02.py
+
+
 from pydantic import BaseModel, Field, ValidationError
 from sqlmodel import Session, create_engine, text
 from sqlalchemy import bindparam
