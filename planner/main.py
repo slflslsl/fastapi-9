@@ -1,4 +1,4 @@
-# $ uvicorn main:app --reload
+
 import uvicorn
 from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
