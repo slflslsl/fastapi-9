@@ -1,6 +1,6 @@
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
 from fastapi.responses import RedirectResponse
 
 from routes.users import user_router
@@ -9,6 +9,9 @@ from routes.events import event_router
 from starlette.middleware.sessions import SessionMiddleware
 
 from database.connection import settings
+
+from auth.session import LoginRequiredError
+from urllib.parse import quote # 원래 주소를 쿼리스트링에 넣을 때 안전하게 전달하기 위해서야.
 
 app = FastAPI()
 
@@ -23,7 +26,7 @@ app.include_router(user_router, prefix="/user", tags=["User"])
 # app.include_router(user_router)
 app.include_router(event_router, prefix="/event", tags=["Event"])
 
-
+# register_exception_handlers(app)
 
 # 하위 라우트 등록  (routes 폴더 ...)
 
@@ -39,3 +42,32 @@ if __name__ == "__main__":
     uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
 
 # uvicorn main:app --reload   서버실행 명령어
+
+# 로그인 필요한 화면인데 LoginRequiredError 발생시, 처리 담당 등록
+
+@app.exception_handler(LoginRequiredError)
+def login_required_error_handle(request:Request, ex:LoginRequiredError):
+    print("LoginRequiredError exception_handler")
+    return RedirectResponse(
+                            f"/user/login?next={quote(ex.url)}",
+                            status_code=status.HTTP_303_SEE_OTHER
+    )
+# /user/mypage 요청
+#       ↓
+# LoginRequiredError 발생
+#       ↓
+# ex.url = "/user/mypage"
+#       ↓
+# /user/login?next=/user/mypage
+    
+
+
+
+
+# RedirectResponse -> /error-info
+
+# @app.get("/error-info")
+# -> templates -> "error-info.html"
+
+# @app.exception_handler(ProductIdRequiredError)
+# -> "empty-product.html"
